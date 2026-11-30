@@ -45,7 +45,7 @@ const ce = (y: number) => y;
 
 export type TimelineId = 'foundation' | 'growth' | 'independence' | 'launch';
 export type TeamSupportId = 'dedicated' | 'line' | 'fullTeam' | 'onSite';
-export type TechId = 'docs' | 'internal' | 'data';
+export type TechId = 'internal' | 'docs' | 'client' | 'sign' | 'ai' | 'data';
 export type ServiceId = 'accounting' | 'registration' | 'visa' | 'system' | 'media';
 export type ValueId = 'partner' | 'oneStop' | 'action' | 'creative';
 
@@ -159,20 +159,32 @@ const th: AboutContent = {
     badge: `ดูแลกว่า ${F.clients} ธุรกิจ`,
   },
   tech: {
-    eyebrow: 'Our Ecosystem',
-    h2Line1: `ทำงานออนไลน์ ${F.onlinePercent}%`,
-    h2Line2: 'บนระบบที่เราสร้างขึ้นเองทั้งหมด',
-    p1: 'สำนักงานบัญชีส่วนใหญ่ซื้อโปรแกรมสำเร็จรูปมาใช้คนละตัว แล้วต้องคีย์ข้อมูลชุดเดิมซ้ำไปมาระหว่างระบบ เราเลือกเส้นทางที่ยากกว่า คือเขียนระบบของตัวเองขึ้นมาใช้ ทั้งที่เก็บเอกสารและระบบบริหารงานภายใน เพื่อให้ทุกส่วนคุยกันได้โดยตรง',
-    p2: 'ผลที่ลูกค้าได้รับคือความเร็วและความถูกต้อง ไม่ต้องส่งเอกสารเดิมซ้ำ ไม่ต้องรอให้ใครไปเปิดแฟ้มหา และเวลาที่ประหยัดได้จากงานซ้ำซ้อน ถูกเอาไปใช้กับสิ่งที่ระบบทำแทนไม่ได้ คือการนั่งคุยและให้คำปรึกษากับเจ้าของธุรกิจ',
+    eyebrow: 'Digital Accounting Firm · Our Ecosystem',
+    h2Line1: 'สำนักงานบัญชีดิจิทัล',
+    h2Line2: `ทำงานออนไลน์ ${F.onlinePercent}% บน Ecosystem ของเราเอง`,
+    p1: 'สำนักงานบัญชีส่วนใหญ่ซื้อโปรแกรมสำเร็จรูปมาใช้คนละตัว แล้วต้องคีย์ข้อมูลชุดเดิมซ้ำไปมาระหว่างระบบ เราเลือกเส้นทางที่ยากกว่า คือพัฒนาระบบของตัวเองขึ้นมา ชื่อว่า Linchakk (ลิ้นชัก) ระบบหลังบ้านที่รวมทะเบียนลูกค้า งานรายเดือน เอกสาร สัญญา และข้อมูลที่ต้องให้ลูกค้าตรวจ ไว้ในที่เดียว ทุกส่วนเชื่อมถึงกันเป็น Ecosystem เดียว และเราใช้งานมันจริงทุกวัน',
+    p2: 'เรานำ AI มาเป็นผู้ช่วยในงานที่ใช้เวลามากแต่ไม่ต้องใช้วิจารณญาณ ทั้งอ่านและคัดแยกเอกสาร ตรวจทานความถูกต้อง และร่างเอกสาร ผลที่ลูกค้าได้รับคือความเร็วและความถูกต้อง ส่วนเวลาที่ประหยัดได้ถูกเอาไปใช้กับสิ่งที่ระบบทำแทนไม่ได้ คือการนั่งคุยและเป็นที่ปรึกษาส่วนตัวให้เจ้าของธุรกิจ',
     inProgress: 'และเรากำลังพัฒนาโปรแกรมบัญชีของเราเองอยู่ เพื่อต่อยอดให้ระบบทั้งหมดสมบูรณ์ยิ่งขึ้น',
     items: {
+      internal: {
+        title: 'Linchakk ระบบบริหารสำนักงานของเราเอง',
+        desc: 'ศูนย์กลางของทุกงาน คุมว่างานของแต่ละกิจการถึงขั้นไหน ใกล้ถึงกำหนดยื่นแบบหรือยัง และยังขาดเอกสารอะไร ทีมทุกคนเห็นสถานะเดียวกัน ไม่ต้องตามกันในแชท',
+      },
       docs: {
         title: 'ระบบจัดเก็บเอกสารออนไลน์',
         desc: 'ลูกค้าส่งเอกสารได้จากทุกที่ทุกเวลา ไม่ต้องรวบรวมใส่กล่องมาส่งที่สำนักงาน และค้นเอกสารย้อนหลังได้โดยไม่ต้องรื้อแฟ้ม',
       },
-      internal: {
-        title: 'โปรแกรมบริหารงานภายใน',
-        desc: 'ระบบที่เราเขียนขึ้นใช้เอง สำหรับคุมว่างานของแต่ละกิจการถึงขั้นไหน ใกล้ถึงกำหนดยื่นแบบหรือยัง และยังขาดเอกสารอะไร',
+      client: {
+        title: 'ลิงก์ให้ลูกค้าตรวจและยืนยันข้อมูล',
+        desc: 'ข้อมูลที่ต้องให้ลูกค้าตรวจ เช่น รายละเอียดการจดทะเบียน ส่งเป็นลิงก์ให้เปิดดูและยืนยันได้เอง ไม่ต้องส่งไฟล์ไปมาหลายรอบ',
+      },
+      sign: {
+        title: 'สัญญาบริการออนไลน์',
+        desc: 'สัญญาบริการสองภาษา ไทยและอังกฤษ ที่ลูกค้าอ่านและเซ็นได้เองผ่านออนไลน์ เริ่มงานได้เร็วโดยไม่ต้องนัดเจอเพื่อเซ็นเอกสาร',
+      },
+      ai: {
+        title: 'AI เป็นผู้ช่วย นักบัญชีเป็นผู้ตัดสิน',
+        desc: 'ใช้ AI ช่วยอ่านและคัดแยกเอกสาร ตรวจทานความถูกต้อง ร่างเอกสารและคำตอบ รวมถึงพัฒนาระบบภายในของเราเอง ส่วนการตัดสินใจและคำแนะนำเรื่องบัญชีภาษียังเป็นงานของนักบัญชีของเรา',
       },
       data: {
         title: 'ข้อมูลอยู่บนระบบ ไม่ใช่ในเครื่องใครคนใดคนหนึ่ง',
@@ -287,20 +299,32 @@ const en: AboutContent = {
     badge: `Looking after ${F.clients}+ businesses`,
   },
   tech: {
-    eyebrow: 'Our Ecosystem',
-    h2Line1: `${F.onlinePercent}% online`,
-    h2Line2: 'on systems we built entirely ourselves',
-    p1: 'Most accounting firms buy a different off-the-shelf program for each task, then key the same data in again and again between systems. We chose the harder path: writing our own systems, both for document storage and for managing our internal work, so that every part can talk to the others directly.',
-    p2: 'What clients get is speed and accuracy. No sending the same documents twice, no waiting for someone to dig through a file. And the time we save on duplicated work goes into the one thing a system can’t do for us: sitting down with business owners and advising them.',
+    eyebrow: 'Digital Accounting Firm · Our Ecosystem',
+    h2Line1: 'A digital accounting firm',
+    h2Line2: `${F.onlinePercent}% online, on an ecosystem we built ourselves`,
+    p1: 'Most accounting firms buy a different off-the-shelf program for each task, then key the same data in again and again between systems. We chose the harder path and built our own: Linchakk, a back-office system that keeps our client register, monthly work, documents, contracts and the information clients need to check all in one place. Every part connects into a single ecosystem, and we use it every working day.',
+    p2: 'We use AI as an assistant for work that takes time but not judgement: reading and sorting documents, checking for errors and drafting documents. What clients get is speed and accuracy, and the time we save goes into the one thing a system can’t do for us: sitting down with business owners as their personal advisor.',
     inProgress: 'We are also developing our own accounting software, to make the whole system even more complete.',
     items: {
+      internal: {
+        title: 'Linchakk, our own office management system',
+        desc: 'The hub for all our work. It tracks how far each client’s work has progressed, whether a filing deadline is coming up and which documents are still missing, so the whole team sees the same status without chasing each other in chat.',
+      },
       docs: {
         title: 'Online document storage',
         desc: 'Clients can send documents from anywhere, at any time. No more collecting them in a box to bring to the office, and past documents can be found without digging through folders.',
       },
-      internal: {
-        title: 'Internal work management software',
-        desc: 'A system we wrote for our own use, to track how far each client’s work has progressed, whether a filing deadline is coming up, and which documents are still missing.',
+      client: {
+        title: 'Links for clients to check and confirm details',
+        desc: 'Information clients need to review, such as registration details, is sent as a link they can open and confirm themselves, instead of files going back and forth.',
+      },
+      sign: {
+        title: 'Online service contracts',
+        desc: 'Bilingual Thai–English service contracts that clients read and sign online, so work can start quickly without meeting just to sign papers.',
+      },
+      ai: {
+        title: 'AI assists, our accountants decide',
+        desc: 'AI helps us read and sort documents, check for errors, draft documents and replies, and build our own internal systems. Decisions and accounting or tax advice stay with our accountants.',
       },
       data: {
         title: 'Your data lives on our system, not on one person’s computer',

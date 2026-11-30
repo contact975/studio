@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Header } from '@/components/landing/header';
 import { Footer } from '@/components/landing/footer';
-import { CheckCircle, ArrowRight, UserCheck, MessageCircle, Users, MapPinned, Cloud, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { CheckCircle, ArrowRight, UserCheck, MessageCircle, Users, MapPinned, Cloud, LayoutDashboard, ShieldCheck, FileSignature, Link2, Sparkles } from 'lucide-react';
 import type { AboutContent, ServiceId, TeamSupportId, TechId, TimelineId, ValueId } from './about-content';
 
 /**
@@ -51,9 +51,14 @@ const teamSupport: { id: TeamSupportId; icon: typeof UserCheck }[] = [
  * เรื่องความปลอดภัยเขียนแบบระบุสิ่งที่ตรวจสอบได้ ไม่อ้างมาตรฐานหรือใบรับรองใดๆ
  * เพราะเป็นข้อมูลการเงินของลูกค้า การเคลมเกินจริงมีผลทางกฎหมายและความเชื่อใจจริง
  */
+// ส่วนของ ecosystem ที่ใช้งานอยู่จริงแล้วทั้งหมด (ข้อมูลจาก Linchakk brand notes 19 ต.ค. 2569)
+// โปรแกรมบัญชี (IC Book) ยังพัฒนาไม่เสร็จ จึงไม่มีการ์ด พูดถึงแค่ใน inProgress
 const techHighlights: { id: TechId; icon: typeof Cloud }[] = [
-  { id: 'docs', icon: Cloud },
   { id: 'internal', icon: LayoutDashboard },
+  { id: 'docs', icon: Cloud },
+  { id: 'client', icon: Link2 },
+  { id: 'sign', icon: FileSignature },
+  { id: 'ai', icon: Sparkles },
   { id: 'data', icon: ShieldCheck },
 ];
 
@@ -230,8 +235,8 @@ export function AboutTemplate({ c, quoteHref }: { c: AboutContent; quoteHref: st
               </p>
             </div>
 
-            {/* 3 ส่วนของ ecosystem ที่ใช้งานอยู่จริงแล้ว — โปรแกรมบัญชียังพัฒนาไม่เสร็จ จึงพูดถึงในย่อหน้านำแทน */}
-            <div className="grid md:grid-cols-3 gap-6">
+            {/* ส่วนของ ecosystem ที่ใช้งานอยู่จริงแล้ว — โปรแกรมบัญชียังพัฒนาไม่เสร็จ จึงพูดถึงในย่อหน้านำแทน */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {techHighlights.map((item) => (
                 <div
                   key={item.id}

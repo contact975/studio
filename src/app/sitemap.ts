@@ -63,7 +63,7 @@ const staticRoutes: Array<{
   { path: '/en/audit-services', priority: 0.5, changeFrequency: 'monthly', lastModified: '2026-10-11' },
   { path: '/en/organization-system', priority: 0.4, changeFrequency: 'monthly', lastModified: '2026-10-11' },
   { path: '/en/media-content', priority: 0.4, changeFrequency: 'monthly', lastModified: '2026-10-11' },
-  { path: '/en/about', priority: 0.4, changeFrequency: 'yearly', lastModified: '2026-10-11' },
+  { path: '/en/about', priority: 0.4, changeFrequency: 'yearly', lastModified: '2026-11-30' },
   { path: '/en/internship', priority: 0.3, changeFrequency: 'yearly', lastModified: '2026-10-11' },
   { path: '/organization-system', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-10-11' },
   { path: '/media-content', priority: 0.7, changeFrequency: 'monthly', lastModified: '2026-10-11' },
@@ -73,7 +73,7 @@ const staticRoutes: Array<{
   { path: '/tax-calculator', priority: 0.8, changeFrequency: 'yearly', lastModified: '2026-09-28' },
 
   { path: '/blog', priority: 0.7, changeFrequency: 'weekly' },
-  { path: '/about', priority: 0.6, changeFrequency: 'yearly', lastModified: '2026-10-11' },
+  { path: '/about', priority: 0.6, changeFrequency: 'yearly', lastModified: '2026-11-30' },
   // หน้านักศึกษาฝึกงาน — อัปเดตเมื่อมีรุ่นใหม่ จึงตั้ง yearly
   { path: '/internship', priority: 0.5, changeFrequency: 'yearly', lastModified: '2026-10-11' },
   { path: '/quote', priority: 0.6, changeFrequency: 'monthly' },
