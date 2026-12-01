@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { allowRequest, clientIp } from '@/lib/rate-limit';
-import { EMAIL_RE, LINE_ID_RE } from '@/lib/booking-options';
+import { EMAIL_RE, LINE_ID_RE, noteWithContacts } from '@/lib/booking-options';
 
 /**
  * รับข้อความจากบับเบิลแชทมุมขวาล่าง (components/landing/chat-bubble.tsx)
@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
         service: 'แชทจากเว็บไซต์',
         date: '-',
         time: '-',
-        note: text,
+        note: noteWithContacts(text, email, lineId),
         page,
         message,
         messageHtml,

@@ -65,3 +65,18 @@ export const BOOKING_SERVICE_LABELS_EN: Record<(typeof BOOKING_SERVICES)[number]
  */
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const LINE_ID_RE = /^@?[A-Za-z0-9._-]{1,50}$/;
+
+/**
+ * ต่ออีเมลและ LINE ID เข้ากับช่อง note ที่ส่งให้ Make
+ *
+ * ── ทำไมต้องฝากไว้ใน note ── (แก้ 1 ธ.ค. 2569)
+ * โมดูล LINE ใน Make ไม่ได้ใช้ช่อง message ที่เราประกอบไว้ แต่ประกอบข้อความเองจากช่องทีละช่อง
+ * ("นัดหมาย ใหม่! ชื่อ / โทร / บริการ / วันที่ / เวลา / หมายเหตุ") ช่องใหม่อย่าง email, lineId
+ * จึงไม่ขึ้นใน LINE เลยจนกว่าจะมีคนไปแก้ scenario — ฝากไว้ใน note ที่ Make ดึงไปแสดงอยู่แล้ว
+ * ทำให้ทีมเห็นทันทีโดยไม่ต้องแตะ Make ช่อง email / lineId แยกยังส่งไปด้วยเผื่ออนาคต
+ */
+export function noteWithContacts(note: string, email: string, lineId: string): string {
+  const extra = [email && `อีเมล: ${email}`, lineId && `LINE ID: ${lineId}`].filter(Boolean).join('\n');
+  if (!extra) return note;
+  return note ? `${note}\n${extra}` : extra;
+}

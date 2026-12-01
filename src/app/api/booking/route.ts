@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { BOOKING_SERVICES, BOOKING_TIMES, EMAIL_RE, LINE_ID_RE } from '@/lib/booking-options';
+import { BOOKING_SERVICES, BOOKING_TIMES, EMAIL_RE, LINE_ID_RE, noteWithContacts } from '@/lib/booking-options';
 import { allowRequest, clientIp } from '@/lib/rate-limit';
 
 /**
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
     const res = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, phone, email, lineId, service, date, time, note: note ?? '', message, messageHtml }),
+      body: JSON.stringify({ name, phone, email, lineId, service, date, time, note: noteWithContacts(note?.trim() ?? '', email, lineId), message, messageHtml }),
       signal: AbortSignal.timeout(10_000),
     });
 
