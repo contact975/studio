@@ -31,6 +31,8 @@ const COPY = {
     name: 'ชื่อของคุณ',
     phoneLabel: 'หมายเลขโทรศัพท์',
     phone: 'หมายเลขโทรศัพท์ของคุณ',
+    email: 'อีเมล (ถ้ามี)',
+    lineId: 'LINE ID (ถ้ามี)',
     messageLabel: 'ข้อความ',
     message: 'พิมพ์เรื่องที่ต้องการสอบถาม',
     send: 'ส่งข้อความ',
@@ -40,7 +42,7 @@ const COPY = {
     again: 'ส่งข้อความอีกครั้ง',
     failTitle: 'ส่งข้อความไม่สำเร็จ',
     fail: 'ขออภัย ระบบขัดข้องชั่วคราว ทักเราทาง LINE ได้เลย ทีมงานตอบในเวลาทำการ',
-    invalid: 'กรุณาตรวจเบอร์โทรอีกครั้ง และไม่ใส่ลิงก์ในข้อความ',
+    invalid: 'กรุณาตรวจเบอร์โทร อีเมล และ LINE ID อีกครั้ง และไม่ใส่ลิงก์ในข้อความ',
     rateLimited: 'ส่งข้อความถี่เกินไป ลองใหม่อีกครั้งในอีกสักครู่ หรือทักทาง LINE',
     line: 'ทักทาง LINE @icacc',
     orLine: 'หรือทักทาง LINE',
@@ -53,6 +55,9 @@ const COPY = {
     name: 'Your name',
     phoneLabel: 'Phone number',
     phone: 'Your phone number',
+    // ช่องคู่บนมือถือกว้างราว 150px คำว่า "(optional)" ถูกตัด — ช่องบังคับมีดอกจันแดงอยู่แล้ว ช่องที่ไม่มีจึงอ่านว่าไม่บังคับ
+    email: 'Email',
+    lineId: 'LINE ID',
     messageLabel: 'Message',
     message: 'Type your question',
     send: 'Send message',
@@ -62,7 +67,7 @@ const COPY = {
     again: 'Send another message',
     failTitle: 'Message not sent',
     fail: 'Sorry, something went wrong on our side. Please message us on LINE instead — we reply during office hours.',
-    invalid: 'Please check your phone number and leave out any links.',
+    invalid: 'Please check your phone number, email and LINE ID, and leave out any links.',
     rateLimited: 'Too many messages in a short time. Please try again shortly or message us on LINE.',
     line: 'Message us on LINE @icacc',
     orLine: 'Or message us on LINE',
@@ -77,7 +82,7 @@ export function ChatBubble() {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: '', phone: '', message: '', website: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', lineId: '', message: '', website: '' });
   const firstField = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -109,7 +114,7 @@ export function ChatBubble() {
       if (res.ok && json?.success) {
         trackEvent('generate_lead', { service: 'chat', page_path: pathname });
         setStatus('done');
-        setForm({ name: '', phone: '', message: '', website: '' });
+        setForm({ name: '', phone: '', email: '', lineId: '', message: '', website: '' });
         return;
       }
       if (json?.error === 'invalid_fields') {
@@ -206,6 +211,31 @@ export function ChatBubble() {
                       className={field}
                     />
                   </label>
+                  {/* อีเมลและ LINE ID ไม่บังคับ (เพิ่ม 1 ธ.ค. 2569) ให้ทีมติดต่อกลับได้หลายทาง — กติกาเดียวกับฟอร์มนัดหมาย */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder={c.email}
+                      aria-label={c.email}
+                      maxLength={100}
+                      autoComplete="email"
+                      className={field}
+                    />
+                    <input
+                      type="text"
+                      value={form.lineId}
+                      onChange={(e) => setForm({ ...form, lineId: e.target.value })}
+                      placeholder={c.lineId}
+                      aria-label={c.lineId}
+                      maxLength={50}
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      className={field}
+                    />
+                  </div>
                   <label className="block">
                     <span className="mb-1 block text-sm text-muted-foreground">
                       {c.messageLabel}<span className="text-red-500">*</span>

@@ -20,6 +20,11 @@ export type QuoteCopy = {
   contactTitle: string;
   namePlaceholder: string;
   phonePlaceholder: string;
+  /** อีเมลและ LINE ID ไม่บังคับ (เพิ่ม 1 ธ.ค. 2569) ไว้ให้ทีมติดต่อกลับได้หลายทาง */
+  emailPlaceholder: string;
+  lineIdPlaceholder: string;
+  /** กรอกอีเมลมาแต่รูปแบบผิด */
+  invalidEmail: string;
   notePlaceholder: string;
   submit: string;
   submitting: string;
@@ -46,6 +51,9 @@ const th: QuoteCopy = {
   contactTitle: 'ข้อมูลผู้ติดต่อ',
   namePlaceholder: 'ชื่อ-นามสกุล',
   phonePlaceholder: 'เบอร์โทรศัพท์',
+  emailPlaceholder: 'อีเมล (ถ้ามี)',
+  lineIdPlaceholder: 'LINE ID (ถ้ามี)',
+  invalidEmail: 'รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง หรือเว้นว่างไว้',
   notePlaceholder: 'รายละเอียดเพิ่มเติม (ถ้ามี)',
   submit: 'ยืนยันการนัดหมาย',
   submitting: 'กำลังส่ง...',
@@ -70,6 +78,9 @@ const en: QuoteCopy = {
   contactTitle: 'Your details',
   namePlaceholder: 'Full name',
   phonePlaceholder: 'Phone number',
+  emailPlaceholder: 'Email (optional)',
+  lineIdPlaceholder: 'LINE ID (optional)',
+  invalidEmail: 'That email address doesn’t look right. Please check it, or leave it blank.',
   notePlaceholder: 'Anything else we should know? (optional)',
   submit: 'Confirm booking',
   submitting: 'Sending...',

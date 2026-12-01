@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { allowRequest, clientIp } from '@/lib/rate-limit';
+import { EMAIL_RE, LINE_ID_RE } from '@/lib/booking-options';
 
 /**
  * รับข้อความจากบับเบิลแชทมุมขวาล่าง (components/landing/chat-bubble.tsx)
@@ -37,6 +38,9 @@ export async function POST(request: NextRequest) {
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const name = str(body.name);
   const phone = str(body.phone);
+  // ไม่บังคับ — ตรวจด้วยกติกาเดียวกับ /api/booking (lib/booking-options.ts)
+  const email = str(body.email);
+  const lineId = str(body.lineId);
   const text = str(body.message);
   const trap = str(body.website);
   const page = str(body.page).slice(0, 200);
@@ -60,7 +64,9 @@ export async function POST(request: NextRequest) {
     text.length >= 2 &&
     text.length <= 1000 &&
     !LINK_PATTERN.test(text) &&
-    !LINK_PATTERN.test(name);
+    !LINK_PATTERN.test(name) &&
+    (!email || (email.length <= 100 && EMAIL_RE.test(email))) &&
+    (!lineId || LINE_ID_RE.test(lineId));
 
   if (!valid) {
     console.warn('[contact] ข้อมูลไม่ผ่านการตรวจ ปฏิเสธ', {
@@ -69,6 +75,8 @@ export async function POST(request: NextRequest) {
       phoneDigits: phone.replace(/\D/g, '').length,
       textLen: text.length,
       hasLink: LINK_PATTERN.test(text),
+      emailOk: !email || EMAIL_RE.test(email),
+      lineIdOk: !lineId || LINE_ID_RE.test(lineId),
     });
     return NextResponse.json({ success: false, error: 'invalid_fields' }, { status: 400 });
   }
@@ -83,7 +91,9 @@ export async function POST(request: NextRequest) {
   const rows: [string, string][] = [
     ['👤 ชื่อ', displayName],
     ['📞 โทร', phone],
-    ['💬 ข้อความ', text],
+    ['✉️ อีเมล', email || '-'],
+    ['💬 LINE ID', lineId || '-'],
+    ['📝 ข้อความ', text],
     ['🔗 หน้าที่ทักมา', page || '-'],
   ];
 
@@ -107,6 +117,8 @@ export async function POST(request: NextRequest) {
         form_type: 'chat',
         name: displayName,
         phone,
+        email,
+        lineId,
         service: 'แชทจากเว็บไซต์',
         date: '-',
         time: '-',

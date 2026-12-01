@@ -54,3 +54,14 @@ export const BOOKING_SERVICE_LABELS_EN: Record<(typeof BOOKING_SERVICES)[number]
   'ปรึกษาการเงิน/ที่ปรึกษาธุรกิจ': 'Financial & business advisory',
   'Exclusive Media Production': 'Exclusive Media Production',
 };
+
+/**
+ * ช่องติดต่อเพิ่มเติมของฟอร์มนัดหมาย (เพิ่ม 1 ธ.ค. 2569) — ไม่บังคับทั้งคู่ เบอร์โทรยังเป็นช่องหลัก
+ * ใช้ทั้งหน้าเว็บและ /api/booking ให้ตรวจด้วยกติกาเดียวกัน
+ *
+ * อีเมล: ตรวจแค่รูปแบบพื้นฐาน (มี @ และโดเมนมีจุด) ไม่เข้มกว่านี้ เพื่อไม่ปฏิเสธอีเมลจริงที่หน้าตาแปลก
+ * LINE ID: ตัวอักษรอังกฤษ ตัวเลข . _ - และ @ นำหน้าได้ (บัญชี Official) ยาวไม่เกิน 50
+ * ไม่ยอมให้มีช่องว่างหรือ URL — ปิดทางสแปมที่ใช้ช่องนี้ฝากลิงก์เข้า LINE ของทีม
+ */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const LINE_ID_RE = /^@?[A-Za-z0-9._-]{1,50}$/;

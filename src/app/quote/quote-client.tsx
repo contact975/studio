@@ -6,7 +6,7 @@ import 'aos/dist/aos.css';
 import { Header } from '@/components/landing/header';
 import { Footer } from '@/components/landing/footer';
 import { trackEvent } from '@/components/analytics/google-analytics';
-import { BOOKING_SERVICES, BOOKING_TIMES, BOOKING_SERVICE_LABELS_EN } from '@/lib/booking-options';
+import { BOOKING_SERVICES, BOOKING_TIMES, BOOKING_SERVICE_LABELS_EN, EMAIL_RE } from '@/lib/booking-options';
 import type { QuoteCopy } from './quote-copy';
 
 /**
@@ -28,6 +28,8 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
   const handleSubmit = async () => {
     const name = (document.getElementById('cust_name') as HTMLInputElement).value;
     const phone = (document.getElementById('cust_phone') as HTMLInputElement).value;
+    const email = (document.getElementById('cust_email') as HTMLInputElement).value.trim();
+    const lineId = (document.getElementById('cust_line') as HTMLInputElement).value.trim();
     const note = (document.getElementById('cust_note') as HTMLTextAreaElement).value;
     const date = (document.getElementById('booking_date') as HTMLInputElement).value;
     const time = (document.getElementById('booking_time') as HTMLSelectElement).value;
@@ -39,12 +41,18 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
       return;
     }
 
+    // อีเมลไม่บังคับ แต่ถ้ากรอกมาต้องติดต่อกลับได้จริง — กติกาเดียวกับ /api/booking
+    if (email && !EMAIL_RE.test(email)) {
+      alert(copy.invalidEmail);
+      return;
+    }
+
     setIsLoading(true);
     try {
       const res = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, service, date, time, note }),
+        body: JSON.stringify({ name, phone, email, lineId, service, date, time, note }),
       });
 
       /**
@@ -140,7 +148,9 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
                     <h3 className="text-lg font-bold mb-6 text-slate-900">{copy.contactTitle}</h3>
                     <div className="space-y-4">
                       <input type="text" id="cust_name" placeholder={copy.namePlaceholder} className="w-full p-3 border rounded-lg text-sm outline-none focus:border-blue-500 text-slate-900" />
-                      <input type="tel" id="cust_phone" placeholder={copy.phonePlaceholder} className="w-full p-3 border rounded-lg text-sm outline-none focus:border-blue-500 text-slate-900" />
+                      <input type="tel" id="cust_phone" placeholder={copy.phonePlaceholder} autoComplete="tel" className="w-full p-3 border rounded-lg text-sm outline-none focus:border-blue-500 text-slate-900" />
+                      <input type="email" id="cust_email" placeholder={copy.emailPlaceholder} autoComplete="email" maxLength={100} className="w-full p-3 border rounded-lg text-sm outline-none focus:border-blue-500 text-slate-900" />
+                      <input type="text" id="cust_line" placeholder={copy.lineIdPlaceholder} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={50} className="w-full p-3 border rounded-lg text-sm outline-none focus:border-blue-500 text-slate-900" />
                       <textarea id="cust_note" placeholder={copy.notePlaceholder} className="w-full p-3 border rounded-lg text-sm h-24 outline-none focus:border-blue-500 text-slate-900"></textarea>
                       <button
                         onClick={handleSubmit}

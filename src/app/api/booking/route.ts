@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { BOOKING_SERVICES, BOOKING_TIMES } from '@/lib/booking-options';
+import { BOOKING_SERVICES, BOOKING_TIMES, EMAIL_RE, LINE_ID_RE } from '@/lib/booking-options';
 import { allowRequest, clientIp } from '@/lib/rate-limit';
 
 /**
@@ -56,6 +56,9 @@ export async function POST(request: NextRequest) {
   }
 
   const { name, phone, service, date, time, note } = body as Record<string, string | undefined>;
+  // อีเมลและ LINE ID ไม่บังคับ — ค่าที่ไม่ใช่ string ถือว่าไม่ได้กรอก
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const lineId = typeof body.lineId === 'string' ? body.lineId.trim() : '';
 
   if (!name || !phone || !service || !date || !time) {
     console.error('[booking] ข้อมูลไม่ครบ', { name: !!name, phone: !!phone, service: !!service, date: !!date, time: !!time });
@@ -85,7 +88,9 @@ export async function POST(request: NextRequest) {
     name.length <= 100 &&
     phone.replace(/\D/g, '').length >= 9 &&
     phone.length <= 30 &&
-    (note ?? '').length <= 1000;
+    (note ?? '').length <= 1000 &&
+    (!email || (email.length <= 100 && EMAIL_RE.test(email))) &&
+    (!lineId || LINE_ID_RE.test(lineId));
 
   if (!looksLikeForm) {
     console.warn('[booking] ข้อมูลไม่ตรงกับตัวเลือกบนหน้าเว็บ ปฏิเสธ', {
@@ -95,6 +100,8 @@ export async function POST(request: NextRequest) {
       date: date.slice(0, 20),
       nameLen: name.length,
       phoneDigits: phone.replace(/\D/g, '').length,
+      emailOk: !email || EMAIL_RE.test(email),
+      lineIdOk: !lineId || LINE_ID_RE.test(lineId),
     });
     return NextResponse.json({ success: false, error: 'invalid_fields' }, { status: 400 });
   }
@@ -109,6 +116,8 @@ export async function POST(request: NextRequest) {
   const rows: [string, string][] = [
     ['👤 ชื่อ', name],
     ['📞 โทร', phone],
+    ['✉️ อีเมล', email || '-'],
+    ['💬 LINE ID', lineId || '-'],
     ['📋 บริการ', service],
     ['📅 วันที่', date],
     ['⏰ เวลา', time],
@@ -144,7 +153,7 @@ export async function POST(request: NextRequest) {
     const res = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, phone, service, date, time, note: note ?? '', message, messageHtml }),
+      body: JSON.stringify({ name, phone, email, lineId, service, date, time, note: note ?? '', message, messageHtml }),
       signal: AbortSignal.timeout(10_000),
     });
 
