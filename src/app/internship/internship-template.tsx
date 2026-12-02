@@ -144,14 +144,19 @@ export function InternshipTemplate({ c, basePath }: { c: InternshipContent; base
                         <div className="flex flex-wrap items-baseline gap-3 mb-6 pb-3 border-b border-border">
                           <h3 className="text-2xl font-black text-primary">{d.cohortHeading.replace('{year}', year)}</h3>
                           {cohort.period && (
-                            <span className="text-sm text-muted-foreground">{cohort.period}</span>
+                            <span className="text-sm text-muted-foreground">
+                              {c.htmlLang === 'en' ? cohort.periodEn ?? cohort.period : cohort.period}
+                            </span>
                           )}
                           <span className="text-sm text-muted-foreground ml-auto">
                             {(n === 1 ? d.countOne : d.countOther).replace('{n}', String(n))}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                          {cohort.interns.map((intern) => (
+                          {cohort.interns.map((raw) => {
+                            // หน้าอังกฤษใช้ข้อความใน intern.en ถ้ามี ไม่งั้นแสดงค่าภาษาไทย
+                            const intern = c.htmlLang === 'en' ? { ...raw, ...raw.en } : raw;
+                            return (
                             <div
                               key={intern.name}
                               className="rounded-2xl bg-background border border-border p-5 text-center hover:shadow-md transition-shadow"
@@ -176,7 +181,8 @@ export function InternshipTemplate({ c, basePath }: { c: InternshipContent; base
                                 {intern.major ? ` · ${intern.major}` : ''}
                               </p>
                             </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     );

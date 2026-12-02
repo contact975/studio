@@ -27,6 +27,8 @@ export type Intern = {
   major?: string;
   /** พาธรูปใน public/ — ถ้าไม่มีจะแสดงอักษรย่อแทน */
   photo?: string;
+  /** ข้อความฉบับอังกฤษสำหรับหน้า /en/internship — ช่องที่ไม่ใส่จะแสดงค่าภาษาไทย */
+  en?: { name?: string; university?: string; level?: string; major?: string };
 };
 
 export type InternCohort = {
@@ -34,24 +36,40 @@ export type InternCohort = {
   year: string;
   /** ช่วงเวลาที่ฝึกงาน เช่น 'พฤศจิกายน 2568 – มีนาคม 2569' */
   period?: string;
+  /** ช่วงเวลาฉบับอังกฤษสำหรับ /en/internship — ไม่ใส่จะแสดงค่าภาษาไทย */
+  periodEn?: string;
   interns: Intern[];
 };
 
 /**
  * รุ่นล่าสุดอยู่บนสุด
  *
- * ⚠️ ยังไม่มีข้อมูลจริง — รอรายชื่อจากทีมงาน
- * โครงสร้างข้างล่างเป็นตัวอย่างรูปแบบที่ต้องกรอก (คอมเมนต์ไว้ ยังไม่แสดงผล)
- *
- * {
- *   year: '2569',
- *   period: 'พฤศจิกายน 2568 – มีนาคม 2569',
- *   interns: [
- *     { name: 'ชื่อ นามสกุล', university: 'มหาวิทยาลัยแม่โจ้', level: 'ปริญญาตรี', major: 'การบัญชี', photo: '/images/interns/2569-01.jpg' },
- *   ],
- * },
+ * รุ่นแรก (เพิ่ม 2 ธ.ค. 2569) — ใช้ชื่อเล่นตามที่เจ้าของกำหนด
+ * รูปครอปเป็นสี่เหลี่ยมจัตุรัส 400×400 WebP (~10 KB) ให้หน้าอยู่กลางวงกลม 96px ของการ์ด
  */
-export const COHORTS: InternCohort[] = [];
+export const COHORTS: InternCohort[] = [
+  {
+    year: '2569',
+    period: 'พ.ย. 2569 – ก.พ. 2570',
+    periodEn: 'Nov 2026 – Feb 2027',
+    interns: [
+      {
+        name: 'กีต้าร์',
+        university: 'มหาวิทยาลัยแม่โจ้ เชียงใหม่',
+        level: 'ปริญญาตรี',
+        photo: '/images/interns/2569-01.webp',
+        en: { name: 'Guitar', university: 'Maejo University, Chiang Mai', level: "Bachelor's degree" },
+      },
+      {
+        name: 'ฟลุ๊ค',
+        university: 'มหาวิทยาลัยแม่โจ้ เชียงใหม่',
+        level: 'ปริญญาตรี',
+        photo: '/images/interns/2569-02.webp',
+        en: { name: 'Fluke', university: 'Maejo University, Chiang Mai', level: "Bachelor's degree" },
+      },
+    ],
+  },
+];
 
 /** จำนวนนักศึกษาทั้งหมดที่เคยฝึกงานกับเรา — ใช้แสดงในหน้าเว็บ */
 export const TOTAL_INTERNS = COHORTS.reduce((sum, c) => sum + c.interns.length, 0);
