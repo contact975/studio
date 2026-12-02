@@ -80,3 +80,15 @@ export function noteWithContacts(note: string, email: string, lineId: string): s
   if (!extra) return note;
   return note ? `${note}\n${extra}` : extra;
 }
+
+/**
+ * วันปิดทำการ — ตรงกับเวลาทำการใน schema ของเว็บ (จันทร์–เสาร์ 09:00–18:00, app/layout.tsx)
+ * ฟอร์มปิดทุกช่วงเวลาของวันอาทิตย์ (0 = อาทิตย์ ตาม getUTCDay)
+ */
+export const CLOSED_WEEKDAYS: readonly number[] = [0];
+
+export function isClosedDay(date: string): boolean {
+  const [y, m, d] = date.split('-').map(Number);
+  if (!y || !m || !d) return false;
+  return CLOSED_WEEKDAYS.includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay());
+}

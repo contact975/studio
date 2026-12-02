@@ -6,8 +6,9 @@ import 'aos/dist/aos.css';
 import { Header } from '@/components/landing/header';
 import { Footer } from '@/components/landing/footer';
 import { trackEvent } from '@/components/analytics/google-analytics';
-import { BOOKING_SERVICES, BOOKING_TIMES, BOOKING_SERVICE_LABELS_EN, EMAIL_RE } from '@/lib/booking-options';
+import { BOOKING_SERVICES, BOOKING_TIMES, BOOKING_SERVICE_LABELS_EN, EMAIL_RE, isClosedDay } from '@/lib/booking-options';
 import type { QuoteCopy } from './quote-copy';
+import { BookingCalendar } from './booking-calendar';
 
 /**
  * ฟอร์มนัดหมาย ใช้ร่วมกันทั้งหน้าไทย /quote และหน้าอังกฤษ /en/quote
@@ -21,6 +22,50 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  /**
+   * ช่วงเวลาที่ว่าง — อ่านจาก Google Calendar ของบริษัทผ่าน /api/booking/availability (เพิ่ม 2 ธ.ค. 2569)
+   * ถามไม่ได้หรือยังไม่ได้ตั้งค่า = busy ว่าง ทุกช่วงเลือกได้เหมือนก่อนมีระบบนี้
+   */
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const [busy, setBusy] = useState<string[]>([]);
+  const [checking, setChecking] = useState(false);
+  const closed = date ? isClosedDay(date) : false;
+
+  useEffect(() => {
+    setBusy([]);
+    if (!date || isClosedDay(date)) return;
+    let alive = true;
+    setChecking(true);
+    fetch(`/api/booking/availability?date=${encodeURIComponent(date)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { busy?: string[] } | null) => {
+        if (alive) setBusy(json?.busy ?? []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setChecking(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [date]);
+
+  /** ช่วงที่เริ่มไปแล้วของวันนี้ (เวลาไทย) เลือกไม่ได้ */
+  const isPast = (slot: string) => {
+    if (!date) return false;
+    return Date.parse(`${date}T${slot.slice(0, 5)}:00+07:00`) <= Date.now();
+  };
+  const slotDisabled = (slot: string) => closed || busy.includes(slot) || isPast(slot);
+  const allTaken = Boolean(date) && !closed && !checking && BOOKING_TIMES.every(slotDisabled);
+
+  // ช่วงที่เลือกไว้กลายเป็นไม่ว่าง (เปลี่ยนวัน หรือผลจากปฏิทินมาถึงทีหลัง) ล้างทิ้ง ไม่ให้ส่งช่วงที่เลือกไม่ได้
+  useEffect(() => {
+    if (time && slotDisabled(time)) setTime('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busy, closed, date]);
+
+
   useEffect(() => {
     AOS.init({ duration: 1000, once: true, offset: 100 });
   }, []);
@@ -31,13 +76,16 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
     const email = (document.getElementById('cust_email') as HTMLInputElement).value.trim();
     const lineId = (document.getElementById('cust_line') as HTMLInputElement).value.trim();
     const note = (document.getElementById('cust_note') as HTMLTextAreaElement).value;
-    const date = (document.getElementById('booking_date') as HTMLInputElement).value;
-    const time = (document.getElementById('booking_time') as HTMLSelectElement).value;
     const serviceEl = document.querySelector('input[name="service_type"]:checked') as HTMLInputElement;
     const service = serviceEl ? serviceEl.value : '';
 
     if (!name || !phone || !date || !time || !service) {
       alert(copy.incomplete);
+      return;
+    }
+
+    if (slotDisabled(time)) {
+      alert(copy.slotTaken);
       return;
     }
 
@@ -62,6 +110,13 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
        * โค้ดเดิมเรียก setIsSuccess(true) ทันทีหลัง await จึงขึ้นว่าจองสำเร็จเสมอ
        * แม้แจ้งเตือนจะไม่เคยไปถึง LINE — ลูกค้าไม่รู้ ทีมงานก็ไม่รู้
        */
+      if (res.status === 409) {
+        // มีคนจองช่วงนี้ไปก่อน — ปิดช่วงนั้นทันทีแล้วให้เลือกใหม่ ไม่ใช่ข้อผิดพลาดของระบบ
+        setBusy((b) => [...b, time]);
+        setTime('');
+        alert(copy.slotTaken);
+        return;
+      }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         console.error('[booking] ส่งข้อมูลไม่สำเร็จ', res.status, data);
@@ -96,7 +151,7 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
                 <div className="text-6xl mb-6">✅</div>
                 <h2 className="text-2xl font-bold text-slate-900 mb-4">{copy.successTitle}</h2>
                 <p className="text-gray-500 mb-8">{copy.successBody}</p>
-                <button onClick={() => setIsSuccess(false)} className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                <button onClick={() => { setIsSuccess(false); setDate(''); setTime(''); }} className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition">
                   {copy.successAgain}
                 </button>
               </div>
@@ -128,18 +183,32 @@ export default function QuoteClient({ copy, basePath }: { copy: QuoteCopy; baseP
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <label className="block text-sm text-gray-600 mb-2">{copy.dateLabel}</label>
-                        <input type="date" id="booking_date" className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900" />
+                        <BookingCalendar value={date} onChange={setDate} lang={copy.htmlLang} copy={copy.calendar} />
                       </div>
                       <div>
                         <label className="block text-sm text-gray-600 mb-2">{copy.timeLabel}</label>
-                        <select id="booking_time" className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900">
-                          <option value="">{copy.timePlaceholder}</option>
+                        <select
+                          id="booking_time"
+                          value={time}
+                          onChange={(e) => setTime(e.target.value)}
+                          disabled={checking || closed}
+                          className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 disabled:bg-slate-50 disabled:text-slate-400"
+                        >
+                          <option value="">{checking ? copy.checkingSlots : copy.timePlaceholder}</option>
                           {BOOKING_TIMES.map((t) => (
-                            <option key={t} value={t}>{t.replace('-', ' - ')}</option>
+                            <option key={t} value={t} disabled={slotDisabled(t)}>
+                              {t.replace('-', ' - ')}
+                              {busy.includes(t) ? ` (${copy.slotFull})` : isPast(t) ? ` (${copy.slotPast})` : ''}
+                            </option>
                           ))}
                         </select>
                       </div>
                     </div>
+                    {(closed || allTaken) && (
+                      <p role="status" className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                        {closed ? copy.closedDay : copy.allFull}
+                      </p>
+                    )}
                   </div>
                 </div>
 

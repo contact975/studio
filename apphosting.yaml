@@ -40,6 +40,20 @@ env:
     value: ChIJL7RV5xgl2jARQ2bFaNMPxpk
     availability:
       - RUNTIME
+  # --- Google Calendar ของบริษัท (ฟอร์มนัดหมาย /quote — src/lib/google-calendar.ts) ---
+  # ปิดช่วงเวลาที่ไม่ว่างในฟอร์ม และลงนัดให้อัตโนมัติเมื่อลูกค้าจองสำเร็จ (เพิ่ม 2 ธ.ค. 2569)
+  # ไม่มี key ใดๆ — ใช้ service account ของ App Hosting ผ่าน metadata server
+  # ตั้งค่าครั้งเดียว:
+  #   1. เปิด Google Calendar API ในโปรเจกต์ studio-3153056778-cc8e4
+  #   2. ใน Google Calendar ของ contact@ → การตั้งค่าและการแชร์ → แชร์กับบุคคลที่ระบุ
+  #      เพิ่ม firebase-app-hosting-compute@studio-3153056778-cc8e4.iam.gserviceaccount.com
+  #      สิทธิ์ "ทำการเปลี่ยนแปลงกิจกรรม" (ถ้าให้แค่ดูว่าง/ไม่ว่าง จะปิดช่วงได้แต่ลงนัดอัตโนมัติไม่ได้)
+  # ถ้าตั้งไม่ครบ ฟอร์มยังจองได้ทุกช่วงเหมือนเดิม และ log จะบอกอีเมลที่ต้องแชร์ให้ (ค้น [calendar])
+  # Calendar ID = อีเมลเจ้าของปฏิทิน ไม่ใช่ความลับ (อยู่ใน schema ของเว็บอยู่แล้ว)
+  - variable: GOOGLE_CALENDAR_ID
+    value: contact@icaccservice.com
+    availability:
+      - RUNTIME
   # --- Google Analytics 4 ---
   # Measurement ID (G-XXXXXXXXXX) ไม่ใช่ความลับ ตัวมันเองอยู่ในหน้าเว็บให้ใครก็เห็นได้อยู่แล้ว
   # ต้องมี BUILD ด้วย เพราะ NEXT_PUBLIC_* ถูกฝังเข้าไฟล์ตอน build ไม่ใช่อ่านตอนรัน

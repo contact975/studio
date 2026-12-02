@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BOOKING_SERVICES, BOOKING_TIMES, EMAIL_RE, LINE_ID_RE, noteWithContacts } from '@/lib/booking-options';
 import { allowRequest, clientIp } from '@/lib/rate-limit';
+import { busySlotsOn, createBookingEvent, forgetBusySlots } from '@/lib/google-calendar';
 
 /**
  * ด่านตรวจข้อมูลก่อนส่งต่อเข้า Make
@@ -106,6 +107,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'invalid_fields' }, { status: 400 });
   }
 
+  /**
+   * ตรวจกับ Google Calendar อีกรอบตอนกดยืนยัน (เพิ่ม 2 ธ.ค. 2569)
+   * หน้าเว็บปิดช่วงที่ไม่ว่างไว้แล้ว แต่ลูกค้าอาจเปิดหน้าค้างไว้นาน ระหว่างนั้นมีคนอื่นจองช่วงเดียวกันไปแล้ว
+   * ถามปฏิทินไม่ได้ (null) = ปล่อยผ่าน ไม่ปฏิเสธลูกค้าเพราะระบบเราขัดข้อง
+   */
+  const takenSlots = await busySlotsOn(date);
+  if (takenSlots?.includes(time as (typeof takenSlots)[number])) {
+    console.warn('[booking] ช่วงเวลานี้ไม่ว่างแล้วในปฏิทิน', { date, time });
+    return NextResponse.json({ success: false, error: 'slot_taken' }, { status: 409 });
+  }
+
   const webhookUrl = process.env.MAKE_WEBHOOK_URL;
   if (!webhookUrl) {
     // สาเหตุที่พบบ่อยที่สุดของอาการ "จองได้แต่ไม่มีแจ้งเตือน"
@@ -166,6 +178,13 @@ export async function POST(request: NextRequest) {
 
     // Make ตอบ "Accepted" เมื่อรับงานแล้ว — log ไว้เพื่อยืนยันว่าถึงปลายทางจริง
     console.log('[booking] ส่งเข้า Make สำเร็จ', { service, date, time, reply: replyText.slice(0, 100) });
+
+    // ลงนัดในปฏิทินหลังแจ้งทีมสำเร็จแล้วเท่านั้น — ถ้าลงไม่ได้ ทีมยังเห็นนัดใน LINE และลงเองได้
+    // จึงไม่บอกลูกค้าว่าล้มเหลว แค่ log ไว้ (ค้น [calendar] ใน Logs)
+    const added = await createBookingEvent({
+      date, time, service, name: name.trim(), phone, email, lineId, note: note?.trim() ?? '',
+    });
+    if (added) forgetBusySlots(date);
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('[booking] ยิงไป Make ไม่สำเร็จ', err instanceof Error ? err.message : err);

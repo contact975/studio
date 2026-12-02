@@ -7,6 +7,8 @@
  * type บังคับให้ทั้งสองภาษามีคีย์ครบเท่ากัน ถ้าเพิ่มข้อความให้ภาษาเดียวจะ build ไม่ผ่าน
  */
 
+import type { BookingCalendarCopy } from './booking-calendar';
+
 export type QuoteCopy = {
   htmlLang: string;
   h1: string;
@@ -17,6 +19,16 @@ export type QuoteCopy = {
   datePlaceholder: string;
   timeLabel: string;
   timePlaceholder: string;
+  /** ป้ายต่อท้าย slot ที่ไม่ว่างในปฏิทินบริษัท / เลยเวลามาแล้ว (เพิ่ม 2 ธ.ค. 2569) */
+  slotFull: string;
+  slotPast: string;
+  checkingSlots: string;
+  closedDay: string;
+  allFull: string;
+  /** มีคนจองช่วงเดียวกันไปก่อนระหว่างที่ลูกค้ากรอกฟอร์ม */
+  slotTaken: string;
+  /** ปฏิทินเลือกวัน — แดง = ไม่ว่าง ไม่แสดงรายละเอียดนัด */
+  calendar: BookingCalendarCopy;
   contactTitle: string;
   namePlaceholder: string;
   phonePlaceholder: string;
@@ -48,6 +60,13 @@ const th: QuoteCopy = {
   datePlaceholder: '',
   timeLabel: 'เลือกช่วงเวลา',
   timePlaceholder: 'เลือกเวลา',
+  slotFull: 'ไม่ว่าง',
+  slotPast: 'เลยเวลาแล้ว',
+  checkingSlots: 'กำลังตรวจช่วงเวลาที่ว่าง...',
+  closedDay: 'วันอาทิตย์สำนักงานปิดทำการ กรุณาเลือกวันจันทร์–เสาร์',
+  allFull: 'วันที่เลือกไม่มีช่วงเวลาว่างแล้ว กรุณาเลือกวันอื่น',
+  slotTaken: 'ขออภัย ช่วงเวลานี้เพิ่งมีผู้จองไปแล้ว กรุณาเลือกเวลาอื่น',
+  calendar: { prevMonth: 'เดือนก่อนหน้า', nextMonth: 'เดือนถัดไป', legendBusy: 'ไม่ว่าง', legendSelected: 'วันที่เลือก' },
   contactTitle: 'ข้อมูลผู้ติดต่อ',
   namePlaceholder: 'ชื่อ-นามสกุล',
   phonePlaceholder: 'เบอร์โทรศัพท์',
@@ -75,6 +94,13 @@ const en: QuoteCopy = {
   datePlaceholder: '',
   timeLabel: 'Time slot',
   timePlaceholder: 'Select a time',
+  slotFull: 'unavailable',
+  slotPast: 'already passed',
+  checkingSlots: 'Checking available times...',
+  closedDay: 'Our office is closed on Sundays. Please choose Monday to Saturday.',
+  allFull: 'No times are available on this day. Please choose another date.',
+  slotTaken: 'Sorry, that time was just booked by someone else. Please choose another time.',
+  calendar: { prevMonth: 'Previous month', nextMonth: 'Next month', legendBusy: 'Unavailable', legendSelected: 'Selected' },
   contactTitle: 'Your details',
   namePlaceholder: 'Full name',
   phonePlaceholder: 'Phone number',
